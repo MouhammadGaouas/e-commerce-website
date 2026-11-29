@@ -37,7 +37,10 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     }
 
     const { id } = await params;
-    const order = await prisma.order.findFirst({ where: { id, userId } });
+    const order = await prisma.order.findFirst({
+      where: { id, userId },
+      include: { items: { include: { product: true } } },
+    });
     if (!order) {
       return jsonError("Order not found", 404);
     }
@@ -46,9 +49,19 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
       return jsonError("Order already cancelled", 400);
     }
 
-    const updatedOrder = await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "CANCELLED" },
+    const updatedOrder = await prisma.$transaction(async (tx) => {
+      // Restore stock for each ordered item (atomic decrement reversal)
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+
+      return tx.order.update({
+        where: { id: order.id },
+        data: { status: "CANCELLED" },
+      });
     });
 
     return NextResponse.json({ order: updatedOrder });

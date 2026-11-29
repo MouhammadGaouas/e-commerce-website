@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma, Product } from "@/generated/prisma/client";
 import { productCreateSchema, productUpdateSchema } from "@/lib/validation/product";
 import type { ProductCreateInput, ProductUpdateInput } from "@/lib/validation/product";
+import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
 
 export type ListProductsParams = {
   category?: string;
@@ -123,4 +124,162 @@ export async function deleteProduct(id: string): Promise<boolean> {
 
   await prisma.product.delete({ where: { id } });
   return true;
+}
+
+export type StockAdjustmentAction = "add" | "remove" | "set";
+
+export type StockAdjustmentResult =
+  | { ok: true; product: Product }
+  | { ok: false; error: "PRODUCT_NOT_FOUND" | "INSUFFICIENT_STOCK" };
+
+export async function adjustStock(
+  id: string,
+  action: StockAdjustmentAction,
+  quantity: number
+): Promise<StockAdjustmentResult> {
+  const existing = await prisma.product.findUnique({ where: { id } });
+  if (!existing) {
+    return { ok: false, error: "PRODUCT_NOT_FOUND" };
+  }
+
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      if (action === "add") {
+        return tx.product.update({
+          where: { id },
+          data: { stock: { increment: quantity } },
+        });
+      }
+
+      if (action === "remove") {
+        return tx.product.update({
+          where: { id, stock: { gte: quantity } },
+          data: { stock: { decrement: quantity } },
+        });
+      }
+
+      return tx.product.update({
+        where: { id },
+        data: { stock: quantity },
+      });
+    });
+
+    return { ok: true, product: updated };
+  } catch (error) {
+    const prismaError = error as { code?: string };
+    if (prismaError.code === "P2025") {
+      return { ok: false, error: "INSUFFICIENT_STOCK" };
+    }
+    throw error;
+  }
+}
+
+export type StockInventoryFilter = "all" | "in_stock" | "low_stock" | "out_of_stock";
+export type StockInventorySort = "stock_asc" | "stock_desc" | "name_asc";
+
+export type StockInventoryParams = {
+  q?: string;
+  filter?: StockInventoryFilter;
+  sort?: StockInventorySort;
+  page?: number;
+  limit?: number;
+};
+
+export type StockInventorySummary = {
+  total: number;
+  inStock: number;
+  lowStock: number;
+  outOfStock: number;
+  totalUnits: number;
+};
+
+export type StockInventoryResult = {
+  products: Product[];
+  summary: StockInventorySummary;
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};
+
+export async function listStockInventory(
+  params: StockInventoryParams
+): Promise<StockInventoryResult> {
+  const q = params.q?.trim();
+  const filter = params.filter ?? "all";
+  const sort = params.sort ?? "stock_asc";
+  const page = Math.max(1, params.page ?? 1);
+  const limit = Math.min(50, Math.max(1, params.limit ?? 20));
+
+  const where: Prisma.ProductWhereInput = {};
+
+  if (q) {
+    where.OR = [
+      { name: { contains: q, mode: "insensitive" } },
+      { description: { contains: q, mode: "insensitive" } },
+      { id: { contains: q, mode: "insensitive" } },
+    ];
+  }
+
+  if (filter === "in_stock") {
+    where.stock = { gt: LOW_STOCK_THRESHOLD };
+  } else if (filter === "low_stock") {
+    where.stock = { gt: 0, lte: LOW_STOCK_THRESHOLD };
+  } else if (filter === "out_of_stock") {
+    where.stock = { lte: 0 };
+  }
+
+  const orderBy: Prisma.ProductOrderByWithRelationInput =
+    sort === "stock_desc"
+      ? { stock: "desc" }
+      : sort === "name_asc"
+        ? { name: "asc" }
+        : { stock: "asc" };
+
+  const [
+    totalAll,
+    inStockCount,
+    lowStockCount,
+    outOfStockCount,
+    unitsAggregate,
+    filteredTotal,
+  ] = await Promise.all([
+    prisma.product.count(),
+    prisma.product.count({ where: { stock: { gt: LOW_STOCK_THRESHOLD } } }),
+    prisma.product.count({
+      where: { stock: { gt: 0, lte: LOW_STOCK_THRESHOLD } },
+    }),
+    prisma.product.count({ where: { stock: { lte: 0 } } }),
+    prisma.product.aggregate({ _sum: { stock: true } }),
+    prisma.product.count({ where }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / limit));
+  const safePage = Math.min(page, totalPages);
+
+  const products = await prisma.product.findMany({
+    where,
+    orderBy,
+    skip: (safePage - 1) * limit,
+    take: limit,
+  });
+
+  return {
+    products,
+    summary: {
+      total: totalAll,
+      inStock: inStockCount,
+      lowStock: lowStockCount,
+      outOfStock: outOfStockCount,
+      totalUnits: unitsAggregate._sum.stock ?? 0,
+    },
+    pagination: {
+      page: safePage,
+      limit,
+      total: filteredTotal,
+      totalPages,
+    },
+  };
 }

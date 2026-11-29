@@ -25,14 +25,14 @@ export default function OrderStatusSelect({
   );
 
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form action={formAction} className="inline-flex items-center gap-2">
       <input type="hidden" name="orderId" value={orderId} />
       <select
         name="status"
         defaultValue={status}
         disabled={isPending}
         aria-label="Order status"
-        className="rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs font-medium text-slate-200 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-60"
+        className="rounded-lg border border-white/[0.08] bg-[#0a0a0c] px-2.5 py-1.5 text-xs font-medium text-neutral-200 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:opacity-60"
       >
         {ORDER_STATUS_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
@@ -43,7 +43,7 @@ export default function OrderStatusSelect({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-60 transition-colors"
+        className="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-400 disabled:opacity-60 transition-colors"
       >
         {isPending ? "Saving..." : "Save"}
       </button>

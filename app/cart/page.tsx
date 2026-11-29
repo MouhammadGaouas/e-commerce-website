@@ -120,7 +120,7 @@ export default function CartPage() {
         setOrderError(data.message ?? "Failed to place order");
         return;
       }
-      router.push("/dashboard");
+      router.push("/profile");
     } catch {
       setOrderError("Failed to place order");
     } finally {
@@ -134,78 +134,78 @@ export default function CartPage() {
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Shopping Cart
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-neutral-400">
           Review your items before proceeding to checkout.
         </p>
       </div>
 
       {isLoading ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-16 text-center text-slate-400">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#141417] p-16 text-center text-neutral-400">
           Loading your cart...
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-16 text-center">
-          <div className="rounded-full bg-slate-800/80 p-4 text-slate-500 mb-4">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-[#111114] p-16 text-center">
+          <div className="rounded-full bg-white/[0.04] p-4 text-neutral-500 mb-4">
             <ShoppingCart className="h-10 w-10" />
           </div>
           <h3 className="text-lg font-semibold text-white">Your cart is empty</h3>
-          <p className="mt-1 text-sm text-slate-400 max-w-sm">
+          <p className="mt-1 text-sm text-neutral-400 max-w-sm">
             Looks like you haven&apos;t added any products to your cart yet. Explore our catalog to find what you need.
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors shadow-md shadow-blue-600/25"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#e56000] transition-colors shadow-md shadow-orange-500/20"
           >
             <ArrowLeft className="h-4 w-4" />
             Continue Shopping
           </Link>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900/90 p-6"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-5 shadow-lg shadow-black/30"
             >
-              <Link href={`/products/${item.product.id}`} className="flex items-center gap-5 min-w-0">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+              <Link href={`/products/${item.product.id}`} className="flex items-center gap-4 min-w-0">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0a0c]">
                   {item.product.image ? (
                     <Image src={item.product.image} alt={item.product.name} fill className="object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-600">
+                    <div className="flex h-full w-full items-center justify-center text-neutral-600">
                       <ShoppingCart className="h-6 w-6" />
                     </div>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-slate-100 truncate">{item.product.name}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{item.product.category}</p>
-                  <p className="mt-2 text-sm font-semibold text-white">{formatDZD(item.product.price)}</p>
+                  <h3 className="font-semibold text-neutral-100 truncate">{item.product.name}</h3>
+                  <p className="mt-1 text-xs text-neutral-400">{item.product.category}</p>
+                  <p className="mt-2 text-sm font-semibold text-white tabular-nums">{formatDZD(item.product.price)}</p>
                 </div>
               </Link>
 
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="flex items-center rounded-xl border border-slate-800 bg-slate-950">
+              <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                <div className="flex items-center rounded-xl border border-white/[0.08] bg-[#0a0a0c]">
                   <button
                     type="button"
                     onClick={() => void updateQuantity(item.product.id, Math.max(1, item.quantity - 1))}
                     aria-label="Decrease quantity"
-                    className="px-3 py-2 text-slate-400 hover:text-white transition-colors"
+                    className="px-3 py-2 text-neutral-400 hover:text-white transition-colors"
                   >
                     -
                   </button>
-                  <span className="px-3 py-2 text-sm font-semibold text-white">{item.quantity}</span>
+                  <span className="px-3 py-2 text-sm font-semibold text-white tabular-nums">{item.quantity}</span>
                   <button
                     type="button"
                     onClick={() => void updateQuantity(item.product.id, Math.min(item.product.stock, item.quantity + 1))}
                     aria-label="Increase quantity"
-                    className="px-3 py-2 text-slate-400 hover:text-white transition-colors"
+                    className="px-3 py-2 text-neutral-400 hover:text-white transition-colors"
                   >
                     +
                   </button>
                 </div>
 
-                <p className="text-sm font-semibold text-slate-200 w-20 text-right">
+                <p className="text-sm font-semibold text-neutral-200 w-24 text-right tabular-nums">
                   {formatDZD(item.product.price * item.quantity)}
                 </p>
 
@@ -213,7 +213,7 @@ export default function CartPage() {
                   type="button"
                   onClick={() => void removeItem(item.product.id)}
                   aria-label="Remove item"
-                  className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800/60 transition-colors"
+                  className="p-2 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -221,14 +221,14 @@ export default function CartPage() {
             </div>
           ))}
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 flex items-center justify-between">
-            <p className="text-sm font-medium text-slate-300">Total</p>
-            <p className="text-xl font-bold text-white">{formatDZD(total)}</p>
+          <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-6 flex items-center justify-between shadow-lg shadow-black/30">
+            <p className="text-sm font-medium text-neutral-300">Total</p>
+            <p className="text-xl font-bold text-white tabular-nums">{formatDZD(total)}</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6">
+          <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-6 shadow-lg shadow-black/30">
             {orderError && (
-              <div className="mb-4 rounded-lg border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">
+              <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
                 {orderError}
               </div>
             )}
@@ -236,7 +236,7 @@ export default function CartPage() {
               type="button"
               onClick={() => void handleCheckout()}
               disabled={isPlacingOrder || items.length === 0}
-              className="w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-xl bg-[#FF6B00] px-5 py-3 text-sm font-semibold text-white hover:bg-[#e56000] transition-colors shadow-lg shadow-orange-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPlacingOrder ? "Placing order..." : "Proceed to Checkout"}
             </button>

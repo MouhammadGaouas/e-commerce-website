@@ -36,7 +36,7 @@ export default async function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
+      <body className="min-h-full flex flex-col bg-[#0a0a0a] text-neutral-100">
         <Navbar cartItemCount={cartItemCount} />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />

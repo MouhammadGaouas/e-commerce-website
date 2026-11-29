@@ -28,3 +28,10 @@ export const productUpdateSchema = z
 
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
+
+export const stockAdjustmentSchema = z.object({
+  action: z.enum(["add", "remove", "set"]),
+  quantity: z.int().min(1, "Quantity must be at least 1."),
+});
+
+export type StockAdjustmentInput = z.infer<typeof stockAdjustmentSchema>;

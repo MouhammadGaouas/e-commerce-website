@@ -81,17 +81,17 @@ export default function ProfileSidebar({
   return (
     <div className="space-y-6">
       {/* Identity Card */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm">
+      <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-6 shadow-lg shadow-black/30">
         <div className="flex items-start gap-4">
           {user.image ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={user.image}
               alt={user.name}
-              className="h-16 w-16 shrink-0 rounded-full border-2 border-slate-700 object-cover"
+              className="h-16 w-16 shrink-0 rounded-full border-2 border-white/[0.1] object-cover"
             />
           ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-slate-700 bg-slate-800 text-xl font-bold text-slate-100 shadow-inner">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-white/[0.1] bg-[#0a0a0c] text-xl font-bold text-neutral-100 shadow-inner">
               {getInitials(user.name)}
             </div>
           )}
@@ -100,7 +100,7 @@ export default function ProfileSidebar({
             <h2 className="truncate text-lg font-bold text-white">
               {user.name}
             </h2>
-            <p className="truncate text-xs text-slate-400 mt-0.5" title={user.email}>
+            <p className="truncate text-xs text-neutral-400 mt-0.5" title={user.email}>
               {user.email}
             </p>
 
@@ -109,8 +109,8 @@ export default function ProfileSidebar({
               <span
                 className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium border ${
                   user.role === "admin"
-                    ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
-                    : "bg-slate-800 text-slate-300 border-slate-700"
+                    ? "bg-orange-500/10 text-orange-400 border-orange-500/30"
+                    : "bg-white/[0.05] text-neutral-300 border-white/[0.08]"
                 }`}
               >
                 {user.role === "admin" ? "Administrator" : "Customer"}
@@ -132,35 +132,35 @@ export default function ProfileSidebar({
           </div>
         </div>
 
-        <div className="mt-5 border-t border-slate-800/80 pt-4 text-xs text-slate-400 flex items-center gap-2">
-          <Clock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+        <div className="mt-5 border-t border-white/[0.06] pt-4 text-xs text-neutral-400 flex items-center gap-2">
+          <Clock className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
           <span>Member since {formatOrderDate(new Date(user.createdAt))}</span>
         </div>
 
         {/* Profile Completion / Readiness */}
-        <div className="mt-4 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3.5">
+        <div className="mt-4 rounded-xl border border-white/[0.06] bg-[#0a0a0c] p-3.5">
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="font-medium text-slate-300 flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-blue-400" />
+            <span className="font-medium text-neutral-300 flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-orange-400" />
               Delivery Readiness
             </span>
             <span
-              className={`font-semibold ${
+              className={`font-semibold tabular-nums ${
                 isComplete ? "text-emerald-400" : "text-amber-400"
               }`}
             >
               {completionPercentage}%
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className={`h-full transition-all duration-500 rounded-full ${
-                isComplete ? "bg-emerald-500" : "bg-blue-500"
+                isComplete ? "bg-emerald-500" : "bg-[#FF6B00]"
               }`}
               style={{ width: `${completionPercentage}%` }}
             />
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+          <p className="mt-2 text-[11px] leading-relaxed text-neutral-400">
             {isComplete
               ? "All delivery fields set — ready for swift 1-click checkout."
               : `${5 - completedCount} field${
@@ -171,47 +171,47 @@ export default function ProfileSidebar({
       </div>
 
       {/* Account Navigation Links */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 backdrop-blur-sm space-y-1">
+      <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-3 shadow-lg shadow-black/30 space-y-1">
         <Link
           href="/dashboard"
-          className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800/80 hover:text-white group"
+          className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/[0.04] hover:text-white group"
         >
           <div className="flex items-center gap-3">
-            <Package className="h-4 w-4 text-slate-400 group-hover:text-blue-400 transition-colors" />
-            <span>Orders & Activity</span>
+            <Package className="h-4 w-4 text-neutral-400 group-hover:text-orange-400 transition-colors" />
+            <span>Orders &amp; Activity</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-slate-800 border border-slate-700/80 px-2 py-0.5 text-xs text-slate-400">
+            <span className="rounded-full bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 text-xs text-neutral-400 tabular-nums">
               {orderCount}
             </span>
-            <ChevronRight className="h-4 w-4 text-slate-600 group-hover:text-slate-400 transition-colors" />
+            <ChevronRight className="h-4 w-4 text-neutral-600 group-hover:text-neutral-400 transition-colors" />
           </div>
         </Link>
 
         <Link
           href="/cart"
-          className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800/80 hover:text-white group"
+          className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/[0.04] hover:text-white group"
         >
           <div className="flex items-center gap-3">
-            <ShoppingCart className="h-4 w-4 text-slate-400 group-hover:text-blue-400 transition-colors" />
+            <ShoppingCart className="h-4 w-4 text-neutral-400 group-hover:text-orange-400 transition-colors" />
             <span>Shopping Cart</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-slate-800 border border-slate-700/80 px-2 py-0.5 text-xs text-slate-400">
+            <span className="rounded-full bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 text-xs text-neutral-400 tabular-nums">
               {cartCount}
             </span>
-            <ChevronRight className="h-4 w-4 text-slate-600 group-hover:text-slate-400 transition-colors" />
+            <ChevronRight className="h-4 w-4 text-neutral-600 group-hover:text-neutral-400 transition-colors" />
           </div>
         </Link>
       </div>
 
       {/* Account Sign Out Action */}
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111114] p-4">
         <button
           type="button"
           onClick={handleSignOut}
           disabled={isSigningOut}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-400 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#16161a] px-4 py-2.5 text-sm font-medium text-neutral-400 transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <LogOut className="h-4 w-4" />
           {isSigningOut ? "Signing out..." : "Sign out"}

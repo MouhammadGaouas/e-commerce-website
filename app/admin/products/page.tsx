@@ -16,47 +16,67 @@ export default async function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Products</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            {pagination.total} {pagination.total === 1 ? "product" : "products"} in catalog
+          <h1 className="text-2xl font-bold tracking-tight text-white">
+            Products
+          </h1>
+          <p className="mt-1 text-sm text-neutral-400">
+            {pagination.total}{" "}
+            {pagination.total === 1 ? "product" : "products"} in catalog
           </p>
         </div>
       </div>
 
       {products.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-16 text-center">
-          <div className="rounded-full bg-slate-800/80 p-4 text-slate-500">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-[#111114] p-16 text-center">
+          <div className="rounded-full bg-white/[0.04] p-4 text-neutral-500">
             <PackageX className="h-10 w-10" />
           </div>
-          <h3 className="mt-4 text-lg font-semibold text-white">No products found</h3>
-          <p className="mt-1 text-sm text-slate-400 max-w-sm">
+          <h3 className="mt-4 text-lg font-semibold text-white">
+            No products found
+          </h3>
+          <p className="mt-1 max-w-sm text-sm text-neutral-400">
             The catalog is empty or no products match the current filters.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-xl">
+        <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] shadow-lg shadow-black/30">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-800/70 bg-slate-900/60">
-                <tr className="text-xs uppercase tracking-wide text-slate-500">
-                  <th className="px-6 py-4 font-semibold">Product</th>
-                  <th className="px-6 py-4 font-semibold">Category</th>
-                  <th className="px-6 py-4 font-semibold">Price</th>
-                  <th className="px-6 py-4 font-semibold">Stock</th>
-                  <th className="px-6 py-4 font-semibold text-right">Actions</th>
+              <thead className="border-b border-white/[0.06] bg-[#111114]">
+                <tr className="text-[11px] uppercase tracking-wider text-neutral-500">
+                  <th className="px-5 py-3.5 font-semibold">Product</th>
+                  <th className="px-5 py-3.5 font-semibold">Category</th>
+                  <th className="px-5 py-3.5 font-semibold">Price</th>
+                  <th className="px-5 py-3.5 font-semibold">Stock</th>
+                  <th className="px-5 py-3.5 font-semibold text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-white/[0.05]">
                 {products.map((product) => (
-                  <tr key={product.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="px-6 py-4">
+                  <tr
+                    key={product.id}
+                    className="hover:bg-white/[0.025] transition-colors"
+                  >
+                    <td className="px-5 py-3.5">
                       <p className="font-medium text-white">{product.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">ID: {product.id}</p>
+                      <p className="mt-0.5 font-mono text-xs text-neutral-500">
+                        {product.id}
+                      </p>
                     </td>
-                    <td className="px-6 py-4 text-slate-300">{product.category}</td>
-                    <td className="px-6 py-4 font-semibold text-slate-200">{formatDZD(product.price)}</td>
-                    <td className="px-6 py-4 text-slate-300">{product.stock}</td>
-                    <td className="px-6 py-4 text-right text-xs text-slate-500">
+                    <td className="px-5 py-3.5">
+                      <span className="inline-flex rounded-md bg-white/[0.05] px-2 py-1 text-xs font-medium text-neutral-300">
+                        {product.category}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 font-semibold text-white tabular-nums">
+                      {formatDZD(product.price)}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-neutral-300 tabular-nums">
+                      {product.stock}
+                    </td>
+                    <td className="px-5 py-3.5 text-right text-xs text-neutral-500">
                       {/* TODO(admin): create/edit product UI backed by POST/PUT/DELETE /api/products and lib/services/products.ts. Build app/admin/products/new and app/admin/products/[id] pages. */}
                     </td>
                   </tr>

@@ -56,37 +56,37 @@ export default async function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 py-8 sm:py-12">
+    <div className="min-h-screen bg-[#0a0a0a] py-8 sm:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-2 text-xs font-medium text-slate-400"
+          className="mb-6 flex items-center gap-2 text-xs font-medium text-neutral-400"
         >
           <Link
             href="/"
-            className="transition-colors hover:text-slate-200"
+            className="transition-colors hover:text-neutral-200"
           >
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
+          <ChevronRight className="h-3.5 w-3.5 text-neutral-600" />
           <Link
-            href="/dashboard"
-            className="transition-colors hover:text-slate-200"
+            href="/profile"
+            className="transition-colors hover:text-neutral-200"
           >
             Account
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
-          <span className="text-slate-200 font-semibold">Profile Settings</span>
+          <ChevronRight className="h-3.5 w-3.5 text-neutral-600" />
+          <span className="text-neutral-200 font-semibold">Profile Settings</span>
         </nav>
 
         {/* Page Title & Context Header */}
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800/80 pb-6">
+        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.07] pb-6">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Account Settings
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-neutral-400">
               Manage your personal information, delivery addresses, and account security.
             </p>
           </div>

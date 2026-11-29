@@ -34,10 +34,10 @@ interface ProfileFormProps {
 const initialState: ProfileState = { status: null };
 
 const baseInputClasses =
-  "w-full rounded-lg border bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition duration-150";
+  "w-full rounded-xl border bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition duration-150";
 
 const defaultBorderClasses =
-  "border-slate-700/80 hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
+  "border-white/[0.08] hover:border-white/[0.16] focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20";
 
 const errorBorderClasses =
   "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20";
@@ -122,7 +122,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
   const hasBlockingErrors = Object.keys(clientErrors).length > 0;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8 backdrop-blur-sm">
+    <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-6 sm:p-8 shadow-lg shadow-black/30">
       <form action={formAction} onSubmit={handleSubmit} className="space-y-8">
         {/* Global Notifications */}
         {!dismissNotice && state.status === "error" && state.message && (
@@ -175,14 +175,14 @@ export default function ProfileForm({ user }: ProfileFormProps) {
 
         {/* Section 1: Personal Information */}
         <section aria-labelledby="personal-info-heading">
-          <div className="border-b border-slate-800 pb-3">
+          <div className="border-b border-white/[0.06] pb-3">
             <h2
               id="personal-info-heading"
               className="text-base font-semibold text-white tracking-tight"
             >
               Personal Information
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-neutral-400">
               Your primary customer identity for orders, invoices, and communication.
             </p>
           </div>
@@ -193,10 +193,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="name"
-                  className="flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                  className="flex items-center gap-1.5 text-xs font-medium text-neutral-200"
                 >
-                  <User className="h-3.5 w-3.5 text-slate-400" />
-                  Full name <span className="text-blue-400">*</span>
+                  <User className="h-3.5 w-3.5 text-neutral-400" />
+                  Full name <span className="text-orange-400">*</span>
                 </label>
               </div>
               <input
@@ -221,28 +221,28 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                   {fieldError("name")}
                 </p>
               ) : (
-                <p id="name-desc" className="mt-1 text-[11px] text-slate-500">
+                <p id="name-desc" className="mt-1 text-[11px] text-neutral-500">
                   Appears on invoices and delivery package labels.
                 </p>
               )}
             </div>
 
             {/* Account Email (Protected Identity Credential) */}
-            <div className="rounded-lg border border-slate-800/90 bg-slate-950/40 p-4">
+            <div className="rounded-xl border border-white/[0.07] bg-[#0a0a0c] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-medium text-slate-300">
+                  <Mail className="h-4 w-4 text-neutral-400" />
+                  <span className="text-xs font-medium text-neutral-300">
                     Account Email
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <Lock className="h-3 w-3 text-slate-500" />
+                <div className="flex items-center gap-1.5 text-[11px] text-neutral-400">
+                  <Lock className="h-3 w-3 text-neutral-500" />
                   <span>Protected</span>
                 </div>
               </div>
               <div className="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <span className="font-mono text-sm text-slate-200">
+                <span className="font-mono text-sm text-neutral-200">
                   {user.email}
                 </span>
                 <span
@@ -255,7 +255,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                   {user.emailVerified ? "Verified Email" : "Pending Verification"}
                 </span>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+              <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">
                 To update your primary login credentials or security email, please
                 reach out to ModernStore customer support.
               </p>
@@ -265,14 +265,14 @@ export default function ProfileForm({ user }: ProfileFormProps) {
 
         {/* Section 2: Default Shipping & Delivery Address */}
         <section aria-labelledby="delivery-info-heading">
-          <div className="border-b border-slate-800 pb-3">
+          <div className="border-b border-white/[0.06] pb-3">
             <h2
               id="delivery-info-heading"
               className="text-base font-semibold text-white tracking-tight"
             >
               Default Delivery Address
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-neutral-400">
               Pre-filled during checkout for swift order fulfillment across Algeria.
             </p>
           </div>
@@ -284,9 +284,9 @@ export default function ProfileForm({ user }: ProfileFormProps) {
               <div>
                 <label
                   htmlFor="wilaya"
-                  className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                  className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-neutral-200"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                  <MapPin className="h-3.5 w-3.5 text-neutral-400" />
                   Wilaya (Province)
                 </label>
                 <select
@@ -303,14 +303,14 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                     fieldError("wilaya") ? errorBorderClasses : defaultBorderClasses
                   } cursor-pointer`}
                 >
-                  <option value="" className="bg-slate-900 text-slate-400">
+                  <option value="" className="bg-[#141417] text-neutral-400">
                     Select a wilaya...
                   </option>
                   {WILAYAS.map((item) => (
                     <option
                       key={item.code}
                       value={item.code}
-                      className="bg-slate-900 text-white"
+                      className="bg-[#141417] text-white"
                     >
                       {item.code} — {item.name}
                     </option>
@@ -322,7 +322,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                     {fieldError("wilaya")}
                   </p>
                 ) : (
-                  <p id="wilaya-desc" className="mt-1 text-[11px] text-slate-500">
+                  <p id="wilaya-desc" className="mt-1 text-[11px] text-neutral-500">
                     Determines local courier routing and fees.
                   </p>
                 )}
@@ -332,9 +332,9 @@ export default function ProfileForm({ user }: ProfileFormProps) {
               <div>
                 <label
                   htmlFor="city"
-                  className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                  className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-neutral-200"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                  <MapPin className="h-3.5 w-3.5 text-neutral-400" />
                   City / Municipality
                 </label>
                 <input
@@ -360,7 +360,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                     {fieldError("city")}
                   </p>
                 ) : (
-                  <p id="city-desc" className="mt-1 text-[11px] text-slate-500">
+                  <p id="city-desc" className="mt-1 text-[11px] text-neutral-500">
                     Specific commune or postal locality.
                   </p>
                 )}
@@ -371,9 +371,9 @@ export default function ProfileForm({ user }: ProfileFormProps) {
             <div>
               <label
                 htmlFor="phone"
-                className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-neutral-200"
               >
-                <Phone className="h-3.5 w-3.5 text-slate-400" />
+                <Phone className="h-3.5 w-3.5 text-neutral-400" />
                 Delivery Contact Phone
               </label>
               <input
@@ -399,7 +399,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                   {fieldError("phone")}
                 </p>
               ) : (
-                <p id="phone-desc" className="mt-1 text-[11px] text-slate-500">
+                <p id="phone-desc" className="mt-1 text-[11px] text-neutral-500">
                   Algerian phone (05, 06, 07 or +213). Delivery drivers call this number before arrival.
                 </p>
               )}
@@ -408,7 +408,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
         </section>
 
         {/* Action Controls & Feedback */}
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 border-t border-slate-800">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 border-t border-white/[0.06]">
           <div className="text-xs">
             {isDirty ? (
               <span className="flex items-center gap-2 text-amber-400 font-medium">
@@ -416,7 +416,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 You have unsaved changes
               </span>
             ) : (
-              <span className="text-slate-500">All profile details are up to date.</span>
+              <span className="text-neutral-500">All profile details are up to date.</span>
             )}
           </div>
 
@@ -425,7 +425,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
               type="button"
               onClick={handleReset}
               disabled={!isDirty || isPending}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#111114] px-4 py-2 text-xs font-medium text-neutral-300 transition-colors hover:border-white/[0.16] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Discard
@@ -434,7 +434,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
             <button
               type="submit"
               disabled={isPending || !isDirty || hasBlockingErrors}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-blue-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-orange-500/20 transition-all hover:bg-[#e56000] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPending ? (
                 <>

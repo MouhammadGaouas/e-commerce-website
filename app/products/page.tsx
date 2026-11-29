@@ -69,7 +69,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           {category && category !== "all" ? category : "All Products"}
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-neutral-400">
           Discover our curated collection of high-quality electronics, apparel, and lifestyle items.
         </p>
       </div>
@@ -85,17 +85,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-16 text-center">
-          <div className="rounded-full bg-slate-800/80 p-4 text-slate-500 mb-4">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-[#111114] p-16 text-center">
+          <div className="rounded-full bg-white/[0.04] p-4 text-neutral-500 mb-4">
             <PackageX className="h-10 w-10" />
           </div>
           <h3 className="text-lg font-semibold text-white">No products found</h3>
-          <p className="mt-1 text-sm text-slate-400 max-w-sm">
+          <p className="mt-1 text-sm text-neutral-400 max-w-sm">
             We couldn&apos;t find any items matching your current filters. Try searching with different keywords or reset your filters.
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex items-center rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 transition-colors shadow-md"
+            className="mt-6 inline-flex items-center rounded-xl bg-[#FF6B00] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#e56000] transition-colors shadow-md"
           >
             Reset Filters
           </Link>

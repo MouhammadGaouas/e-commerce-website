@@ -16,28 +16,32 @@ export default function StatsCard({
   progress,
 }: StatsCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-400">
-        {icon}
-      </span>
+    <div className="group rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#16161a] to-[#121215] p-5 shadow-lg shadow-black/30 transition-all hover:border-white/[0.14]">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+          {label}
+        </p>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-400 transition-colors group-hover:bg-orange-500/15">
+          {icon}
+        </span>
+      </div>
 
-      <p className="mt-4 text-sm font-medium text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-white tracking-tight">
+      <p className="mt-3 text-2xl font-bold tracking-tight text-white tabular-nums">
         {value}
       </p>
 
       {typeof progress === "number" && (
         <div className="mt-3">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
-              className="h-full rounded-full bg-blue-500 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
             />
           </div>
         </div>
       )}
 
-      {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-neutral-500">{hint}</p>}
     </div>
   );
 }

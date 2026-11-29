@@ -53,20 +53,20 @@ export default function AddToCartButton({
       {/* Quantity Selector (when in stock) */}
       {!isOutOfStock && (
         <div className="flex items-center gap-4">
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-medium uppercase tracking-wider text-neutral-400">
             Quantity
           </span>
-          <div className="flex items-center rounded-xl border border-slate-800 bg-slate-900">
+          <div className="flex items-center rounded-xl border border-white/[0.08] bg-[#141417]">
             <button
               type="button"
               onClick={decrement}
               disabled={quantity <= 1}
               aria-label="Decrease quantity"
-              className="p-2.5 text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
+              className="p-2.5 text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:text-neutral-400 transition-colors"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="w-10 text-center font-semibold text-sm text-white">
+            <span className="w-10 text-center font-semibold text-sm text-white tabular-nums">
               {quantity}
             </span>
             <button
@@ -74,7 +74,7 @@ export default function AddToCartButton({
               onClick={increment}
               disabled={quantity >= stock}
               aria-label="Increase quantity"
-              className="p-2.5 text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
+              className="p-2.5 text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:text-neutral-400 transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -89,10 +89,10 @@ export default function AddToCartButton({
         disabled={isOutOfStock}
         className={`w-full py-3.5 px-6 rounded-xl font-medium text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg ${
           isOutOfStock
-            ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/60"
+            ? "bg-white/[0.05] text-neutral-500 cursor-not-allowed border border-white/[0.07]"
             : isAdded
             ? "bg-emerald-600 text-white shadow-emerald-600/20"
-            : "bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/25 active:scale-[0.99]"
+            : "bg-[#FF6B00] hover:bg-[#e56000] text-white shadow-orange-500/20 active:scale-[0.99]"
         }`}
       >
 
