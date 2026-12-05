@@ -43,8 +43,8 @@ export default function SignUp() {
         setIsLoading(true);
       },
       onSuccess: () => {
-        router.push("/");
-        router.refresh();
+        setIsLoading(false);
+        router.push("/check-email");
       },
       onError: (ctx) => {
         setIsLoading(false);

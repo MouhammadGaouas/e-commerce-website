@@ -19,6 +19,15 @@ export async function requireSession() {
   return session;
 }
 
+/** Verified session or redirect to sign-in / check-email. Use in protected server components/pages. */
+export async function requireVerifiedSession() {
+  const session = await requireSession();
+  if (!session.user.emailVerified) {
+    redirect("/check-email");
+  }
+  return session;
+}
+
 export type AdminUser = {
   id: string;
   role: string;

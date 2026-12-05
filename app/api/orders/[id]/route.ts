@@ -49,6 +49,10 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
       return jsonError("Order already cancelled", 400);
     }
 
+    if (order.status === "DELIVERED") {
+      return jsonError("Cannot cancel a delivered order", 400);
+    }
+
     const updatedOrder = await prisma.$transaction(async (tx) => {
       // Restore stock for each ordered item (atomic decrement reversal)
       for (const item of order.items) {

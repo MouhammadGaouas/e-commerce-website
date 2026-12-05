@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { jsonError, logError } from "@/lib/errors";
 import { requireAdminApi } from "@/lib/session";
 import { productCreateSchema } from "@/lib/validation/product";
-import { createProduct } from "@/lib/services/products";
-import type { Prisma } from "@/generated/prisma/client";
+import { createProduct, listProducts } from "@/lib/services/products";
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,44 +13,17 @@ export async function GET(request: NextRequest) {
     const page = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
     const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") ?? 20) || 20));
 
-    const where: Prisma.ProductWhereInput = {};
-
-    if (category && category !== "all") {
-      where.category = { equals: category, mode: "insensitive" };
-    }
-
-    if (q && q.trim()) {
-      where.OR = [
-        { name: { contains: q.trim(), mode: "insensitive" } },
-        { description: { contains: q.trim(), mode: "insensitive" } },
-      ];
-    }
-
-    const orderBy: Prisma.ProductOrderByWithRelationInput =
-      sort === "price_asc"
-        ? { price: "asc" }
-        : sort === "price_desc"
-          ? { price: "desc" }
-          : { createdAt: "desc" };
-
-    const [products, total] = await Promise.all([
-      prisma.product.findMany({
-        where,
-        orderBy,
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      prisma.product.count({ where }),
-    ]);
+    const { products, pagination } = await listProducts({
+      category: category ?? undefined,
+      sort: sort ?? undefined,
+      q: q ?? undefined,
+      page,
+      limit,
+    });
 
     return NextResponse.json({
       products,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / limit)),
-      },
+      pagination,
     });
   } catch (error) {
     logError("products:get", error);

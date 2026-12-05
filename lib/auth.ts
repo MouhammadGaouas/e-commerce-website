@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
 import { prisma } from "./prisma";
+import { sendVerificationEmail } from "./emails/verification-email";
+import { sendResetPasswordEmail } from "./emails/reset-password-email";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -17,7 +19,7 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     resetPasswordTokenExpiresIn: 3600,
     sendResetPassword: async ({ user, url, token }) => {
-      console.log(`[auth] password reset requested`, { email: user.email, url, token });
+      await sendResetPasswordEmail({ user, url, token });
     },
   },
   emailVerification: {
@@ -26,7 +28,7 @@ export const auth = betterAuth({
     sendOnSignIn: true,
     expiresIn: 3600,
     sendVerificationEmail: async ({ user, url, token }) => {
-      console.log(`[auth] verification email sent`, { email: user.email, url, token });
+      await sendVerificationEmail({ user, url, token });
     },
   },
   plugins: [admin()],

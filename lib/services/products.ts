@@ -137,13 +137,13 @@ export async function adjustStock(
   action: StockAdjustmentAction,
   quantity: number
 ): Promise<StockAdjustmentResult> {
-  const existing = await prisma.product.findUnique({ where: { id } });
-  if (!existing) {
-    return { ok: false, error: "PRODUCT_NOT_FOUND" };
-  }
-
   try {
     const updated = await prisma.$transaction(async (tx) => {
+      const existing = await tx.product.findUnique({ where: { id } });
+      if (!existing) {
+        throw new Error("PRODUCT_NOT_FOUND");
+      }
+
       if (action === "add") {
         return tx.product.update({
           where: { id },
@@ -166,7 +166,10 @@ export async function adjustStock(
 
     return { ok: true, product: updated };
   } catch (error) {
-    const prismaError = error as { code?: string };
+    const prismaError = error as { code?: string; message?: string };
+    if (prismaError.message === "PRODUCT_NOT_FOUND") {
+      return { ok: false, error: "PRODUCT_NOT_FOUND" };
+    }
     if (prismaError.code === "P2025") {
       return { ok: false, error: "INSUFFICIENT_STOCK" };
     }

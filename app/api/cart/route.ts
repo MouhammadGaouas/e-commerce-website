@@ -54,10 +54,18 @@ export async function POST(request: NextRequest) {
       where: { cartId_productId: { cartId: cart.id, productId: product.id } },
     });
 
+    const requestedQuantity = existing
+      ? existing.quantity + parsed.data.quantity
+      : parsed.data.quantity;
+
+    if (requestedQuantity > product.stock) {
+      return jsonError("Insufficient stock", 409);
+    }
+
     if (existing) {
       await prisma.cartItem.update({
         where: { id: existing.id },
-        data: { quantity: existing.quantity + parsed.data.quantity },
+        data: { quantity: requestedQuantity },
       });
     } else {
       await prisma.cartItem.create({
@@ -103,6 +111,16 @@ export async function PATCH(request: NextRequest) {
       return jsonError("Cart item not found", 404);
     }
 
+    const product = await prisma.product.findUnique({
+      where: { id: parsed.data.productId },
+    });
+    if (!product) {
+      return jsonError("Product not found", 404);
+    }
+    if (parsed.data.quantity > product.stock) {
+      return jsonError("Insufficient stock", 409);
+    }
+
     const updatedItem = await prisma.cartItem.update({
       where: { id: existing.id },
       data: { quantity: parsed.data.quantity },
@@ -135,7 +153,7 @@ export async function DELETE(request: NextRequest) {
 
     const cart = await prisma.cart.findUnique({ where: { userId } });
     if (!cart) {
-      return NextResponse.json({ cart: null });
+      return jsonError("Cart not found", 404);
     }
 
     await prisma.cartItem.deleteMany({ where: { cartId: cart.id, productId } });

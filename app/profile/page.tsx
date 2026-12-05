@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { requireSession } from "@/lib/session";
+import { requireVerifiedSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import ProfileSidebar from "@/components/profile/ProfileSidebar";
 import ProfileForm from "@/components/profile/ProfileForm";
@@ -12,7 +12,7 @@ export const metadata = {
 };
 
 export default async function ProfilePage() {
-  const session = await requireSession();
+  const session = await requireVerifiedSession();
 
   const [dbUser, orderCount, cartCount] = await Promise.all([
     prisma.user.findUnique({

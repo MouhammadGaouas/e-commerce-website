@@ -32,6 +32,10 @@ export async function POST() {
       return jsonError("Unauthorized", 401);
     }
 
+    if (!(session.user as { emailVerified?: boolean }).emailVerified) {
+      return jsonError("Email verification required", 403);
+    }
+
     const cart = await prisma.cart.findUnique({
       where: { userId },
       include: { items: { include: { product: true } } },
@@ -71,10 +75,10 @@ export async function POST() {
         });
       }
 
+      await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+
       return createdOrder;
     });
-
-    await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {

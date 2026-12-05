@@ -120,7 +120,7 @@ export default function CartPage() {
         setOrderError(data.message ?? "Failed to place order");
         return;
       }
-      router.push("/profile");
+      router.push("/dashboard");
     } catch {
       setOrderError("Failed to place order");
     } finally {
