@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { jsonError, logError } from "@/lib/errors";
-import { getSession } from "@/lib/session";
+import { getSession, getBannedUser } from "@/lib/session";
 
 export async function GET() {
   try {
@@ -30,6 +30,11 @@ export async function POST() {
     const userId = session?.user?.id;
     if (!userId) {
       return jsonError("Unauthorized", 401);
+    }
+
+    const banned = await getBannedUser(userId);
+    if (banned) {
+      return jsonError("Your account is banned.", 403);
     }
 
     if (!(session.user as { emailVerified?: boolean }).emailVerified) {

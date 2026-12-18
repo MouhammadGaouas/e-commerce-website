@@ -56,25 +56,34 @@ export async function updateOrderStatus(id: string, status: OrderStatus): Promis
     return { ok: false, error: "INVALID_STATUS" };
   }
 
-  const order = await prisma.order.findUnique({
-    where: { id },
-    include: { items: { include: { product: true } } },
-  });
-  if (!order) {
-    return { ok: false, error: "ORDER_NOT_FOUND" };
+  try {
+    const updatedOrder = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id },
+        include: { items: { include: { product: true } } },
+      });
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
+
+      return tx.order.update({
+        where: { id },
+        data: { status },
+        include: { items: { include: { product: true } } },
+      });
+    });
+
+    return { ok: true, order: updatedOrder as AdminOrder };
+  } catch (error) {
+    if ((error as { message?: string }).message === "ORDER_NOT_FOUND") {
+      return { ok: false, error: "ORDER_NOT_FOUND" };
+    }
+    throw error;
   }
-
-  const updatedOrder = await prisma.order.update({
-    where: { id },
-    data: { status },
-    include: { items: { include: { product: true } } },
-  });
-
-  return { ok: true, order: updatedOrder as AdminOrder };
 }
 
 export type PlatformStats = {
-  totalRevenue: number;
+  totalRevenue: number | { toNumber(): number };
   totalOrders: number;
   ordersByStatus: { status: OrderStatus; count: number }[];
   newUsers: number;
@@ -104,7 +113,7 @@ export async function getPlatformStats(): Promise<PlatformStats> {
   ]);
 
   return {
-    totalRevenue: Number(revenue._sum.total ?? 0),
+    totalRevenue: revenue._sum.total ?? 0,
     totalOrders: orderCount,
     ordersByStatus: ordersByStatus.map((row) => ({
       status: row.status,

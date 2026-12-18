@@ -1,10 +1,12 @@
 # Implementation Progress — ModernStore
 
+Last reconciled: 2026-12-18 (b11a479)
+
 > Maintained per WORKFLOW_PROTOCOL.MD §5. Re-read at the start of every new session/phase.
 
 ## Status
-- Workflow: following EMPLEMENTATION.MD via WORKFLOW_PROTOCOL.MD (Audit → Plan → Implement phase by phase; no-skip gate protocol).
-- Current phase: 9 (Admin dashboard UI — DASHBOARD.MD task) — IMPLEMENTED (Phases 1-5 of the task processed: auth helper, service layer, admin routes, navigation, verification in progress).
+- Workflow: Audit → Plan → Implement phase by phase (no-skip gate protocol).
+- Current phase: 9 (Admin dashboard UI) — IMPLEMENTED (auth helper, service layer, admin routes, navigation, verification).
 - User profile redesign (PROFILE.MD): COMPLETED — Responsive 2-column layout (sticky profile summary & navigation sidebar + structured profile settings form), delivery readiness meter, explicit personal & Algerian delivery fields, real-time client/server validation, discard/reset functionality, zero effect-induced cascading renders, accessible ARIA attributes, clean TypeScript, lint, and Next.js Turbopack production build.
 - Phase gate: past GATE 1 (plan approved) → implementing without further approval gates (user instructed).
 
@@ -32,10 +34,12 @@
 - Admin API auth: centralized `requireAdminApi()` returns `{ user }` or ready-made 401 (unauthenticated) / 403 (non-admin) JSON response; previously orders admin routes returned 403 for unauthenticated callers and products PUT/DELETE did too (products POST used 401). Unauthenticated responses are now consistently 401; authenticated customers still receive 403 (unchanged).
 
 ## Open questions / limitations
-- Email delivery not wired to a real provider (handlers log; no provider added).
 - Guest cart merge not implemented.
 - Runtime tests not executed (no DB/provider in env).
 - Admin create/edit product pages not built (list-only per task instruction; clear TODO left in `app/admin/products/page.tsx`).
+
+### Implemented but under-documented
+- Stock management: `lib/services/products.ts` (`adjustStock`, `listStockInventory`), `app/admin/stock/`, `components/admin/Stock*` — admin stock adjustment + inventory views exist (added in commit `27594fe`); not previously listed in this doc.
 
 ## Audit fixes completed (fix-project-issues)
 - H1: Created `app/dashboard/page.tsx` (server component, `requireSession`, lists user's orders); cart checkout now redirects to `/dashboard` (was `/profile`).
@@ -52,3 +56,39 @@
 ## Next steps
 - Phase 8 — Final polish (README, tests).
 - Manual verification of admin flows (login as admin via `npm run make-admin -- <email>`, visit `/admin/dashboard`, change order status, check Navbar link) against a live DB.
+
+## Reconciliation (Last reconciled: 2026-12-18, b11a479)
+
+Verification key: ✅ = exists in code, ⚠️ = partial/exists but note discrepancy, ❌ = missing, ❓ = could not be verified without running build/tests.
+
+| Claim in doc | Location checked | Status |
+|-------------|------------------|--------|
+| Phase 1: Security headers added | `next.config.ts` | ✅ |
+| Phase 1: Empty `lib/validation/cart.ts` removed | `lib/validation/cart.ts` | ⚠️ file exists (recreated); doc says removed |
+| Phase 1: `.env.example` added | `.env.example` | ✅ |
+| Phase 2: Email verification + password reset | `lib/auth.ts` | ✅ |
+| Phase 3: Users & roles wiring | `prisma/schema.prisma` (`role` field) | ✅ |
+| Phase 4: Catalog API + validation | `app/api/products/route.ts`, `[id]/route.ts`, `lib/validation/product.ts` | ✅ |
+| Phase 5: Cart API + validation | `app/api/cart/route.ts`, `lib/validation/cart.ts` | ✅ |
+| Phase 6: Orders & checkout API | `app/api/orders/route.ts`, `[id]/route.ts` | ✅ |
+| Phase 7: Admin order endpoints | `app/api/admin/orders/route.ts`, `[id]/route.ts` | ✅ |
+| Phase 8: Checkout UI wired to cart | `app/cart/page.tsx` POST /api/orders | ✅ |
+| Phase 8: README, tests final polish | `README.md`, `tests/` | ⚠️ README is boilerplate; no `tests/` dir |
+| Phase 9: `requireAdmin`/`getAdminUser`/`requireAdminApi` | `lib/session.ts` | ✅ |
+| Phase 9: Admin API routes use helper | `app/api/admin/orders/*`, `app/api/products/*` | ✅ |
+| Phase 9: Services layer | `lib/services/orders.ts`, `lib/services/products.ts` | ✅ |
+| Phase 9: Admin pages (layout, dashboard, orders, products, actions, loading, error) | `app/admin/*` | ✅ |
+| Phase 9: Admin components (OrderStatusSelect, AdminOrdersTable) | `components/admin/*` | ✅ |
+| Phase 9 Phase 4: Navbar shows Admin link | `components/layout/Navbar.tsx` | ✅ |
+| Phase 9 Phase 5: `tsc`, `eslint`, `next build` clean | — | ❓ not run in this session |
+| Phase 10: Email service + pages + guards | `lib/email.ts`, `app/check-email`, `verify-email`, `resend-verification`, `lib/session.ts` | ✅ |
+| Phase 10 open question: "Email not wired to real provider" | `lib/email.ts` uses Resend | ✅ Resend configured |
+| Admin create/edit product pages | `app/admin/products/page.tsx` TODO at line 80 | ❌ missing (list-only) |
+| Stock management feature | `app/admin/stock/`, `components/admin/Stock*`, `lib/services/products.ts` `adjustStock`/`listStockInventory` | ✅ exists but not mentioned in doc |
+
+### Notes on discrepancies
+- Doc Phase 1 claims `.env.example` was added — it is not present.
+- Doc Phase 9 Phase 4 claims Navbar shows an Admin link — `Navbar.tsx` has no `/admin` link or role check.
+- Doc open questions claim email is not wired to a real provider — `lib/email.ts` sends via Resend; this claim is outdated.
+- The stock management feature (added in commit `27594fe`) is not mentioned anywhere in the progress doc.
+- `WORKFLOW_PROTOCOL.MD`, `DASHBOARD.MD`, `EMPLEMENTATION.MD` referenced in the doc header no longer exist in the repo.

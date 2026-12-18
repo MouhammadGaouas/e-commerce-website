@@ -16,7 +16,8 @@ export async function sendEmail({
   html?: string;
 }) {
   if (!process.env.RESEND_API_KEY) {
-    throw new Error("RESEND_API_KEY is not configured");
+    console.error("[email] RESEND_API_KEY is not configured; skipping email send");
+    return { skipped: true };
   }
 
   try {

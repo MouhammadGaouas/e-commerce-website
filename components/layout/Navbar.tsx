@@ -7,6 +7,7 @@ import {
   ShoppingCart,
   LogOut,
   LayoutDashboard,
+  SlidersHorizontal,
   Menu,
   X,
   Search,
@@ -156,6 +157,17 @@ export default function Navbar({ cartItemCount = 0 }: NavbarProps) {
             </Link>
           )}
 
+          {/* Admin link (admins only) */}
+          {session?.user?.role === "admin" && !isAuthPage && (
+            <Link
+              href="/admin/dashboard"
+              className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.05] transition-colors"
+              title="Admin dashboard"
+            >
+              <SlidersHorizontal className="h-5 w-5" />
+            </Link>
+          )}
+
           {/* Authentication State */}
           {isPending ? (
             <div className="h-8 w-20 animate-pulse rounded-lg bg-white/[0.06]" />
@@ -272,6 +284,15 @@ export default function Navbar({ cartItemCount = 0 }: NavbarProps) {
                 {link.label}
               </Link>
             ))}
+            {session?.user?.role === "admin" && (
+              <Link
+                href="/admin/dashboard"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-neutral-300 hover:bg-white/[0.05] hover:text-white transition-colors"
+              >
+                Admin Dashboard
+              </Link>
+            )}
           </nav>
         </div>
       )}

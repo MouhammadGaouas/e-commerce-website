@@ -16,6 +16,7 @@ export async function requireSession() {
   if (!session?.user) {
     redirect("/sign-in");
   }
+  await requireUnbanned(session.user.id);
   return session;
 }
 
@@ -44,10 +45,32 @@ export async function getAdminUser(): Promise<AdminUser | null> {
   if (!userId) return null;
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, role: true },
+    select: { id: true, role: true, banned: true, banExpires: true },
   });
-  if (user?.role !== "admin") return null;
+  if (!user || user.role !== "admin") return null;
+  if (user.banned && (!user.banExpires || new Date(user.banExpires) >= new Date())) {
+    return null;
+  }
   return { id: user.id, role: user.role };
+}
+
+/** Returns ban info when the user is actively banned, otherwise null. */
+export async function getBannedUser(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, banned: true, banReason: true, banExpires: true },
+  });
+  if (!user?.banned) return null;
+  const expired = user.banExpires ? new Date(user.banExpires) < new Date() : false;
+  return expired ? null : { reason: user.banReason ?? undefined };
+}
+
+/** Redirects to sign-in when the user is actively banned. Use after requireSession. */
+export async function requireUnbanned(userId: string) {
+  const banned = await getBannedUser(userId);
+  if (banned) {
+    redirect("/sign-in");
+  }
 }
 
 /** Session user, or redirect to sign-in when signed out / redirect to /dashboard when not admin. Use in admin server components/pages. */
@@ -58,10 +81,13 @@ export async function requireAdmin() {
   }
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true },
+    select: { id: true, role: true, banned: true, banExpires: true },
   });
-  if (user?.role !== "admin") {
+  if (!user || user.role !== "admin") {
     redirect("/dashboard");
+  }
+  if (user.banned && (!user.banExpires || new Date(user.banExpires) >= new Date())) {
+    redirect("/sign-in");
   }
   return session;
 }
@@ -78,9 +104,12 @@ export async function requireAdminApi(): Promise<AdminAuthResult> {
   }
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, role: true },
+    select: { id: true, role: true, banned: true, banExpires: true },
   });
-  if (user?.role !== "admin") {
+  if (!user || user.role !== "admin") {
+    return { user: null, response: NextResponse.json({ message: "Forbidden" }, { status: 403 }) };
+  }
+  if (user.banned && (!user.banExpires || new Date(user.banExpires) >= new Date())) {
     return { user: null, response: NextResponse.json({ message: "Forbidden" }, { status: 403 }) };
   }
   return { user: { id: user.id, role: user.role }, response: null };

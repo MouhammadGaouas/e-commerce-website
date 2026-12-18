@@ -93,37 +93,41 @@ export async function createProduct(input: ProductCreateInput): Promise<Product 
 }
 
 export async function updateProduct(id: string, input: ProductUpdateInput): Promise<Product | null> {
-  const existing = await prisma.product.findUnique({ where: { id } });
-  if (!existing) {
-    return null;
-  }
-
   const parsed = productUpdateSchema.safeParse(input);
   if (!parsed.success) {
     return null;
   }
 
-  return prisma.product.update({
-    where: { id },
-    data: {
-      ...(parsed.data.name !== undefined && { name: parsed.data.name }),
-      ...(parsed.data.description !== undefined && { description: parsed.data.description }),
-      ...(parsed.data.price !== undefined && { price: parsed.data.price }),
-      ...(parsed.data.image !== undefined && { image: parsed.data.image }),
-      ...(parsed.data.stock !== undefined && { stock: parsed.data.stock }),
-      ...(parsed.data.category !== undefined && { category: parsed.data.category }),
-    },
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findUnique({ where: { id } });
+    if (!existing) {
+      return null;
+    }
+
+    return tx.product.update({
+      where: { id },
+      data: {
+        ...(parsed.data.name !== undefined && { name: parsed.data.name }),
+        ...(parsed.data.description !== undefined && { description: parsed.data.description }),
+        ...(parsed.data.price !== undefined && { price: parsed.data.price }),
+        ...(parsed.data.image !== undefined && { image: parsed.data.image }),
+        ...(parsed.data.stock !== undefined && { stock: parsed.data.stock }),
+        ...(parsed.data.category !== undefined && { category: parsed.data.category }),
+      },
+    });
   });
 }
 
 export async function deleteProduct(id: string): Promise<boolean> {
-  const existing = await prisma.product.findUnique({ where: { id } });
-  if (!existing) {
-    return false;
-  }
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findUnique({ where: { id } });
+    if (!existing) {
+      return false;
+    }
 
-  await prisma.product.delete({ where: { id } });
-  return true;
+    await tx.product.delete({ where: { id } });
+    return true;
+  });
 }
 
 export type StockAdjustmentAction = "add" | "remove" | "set";

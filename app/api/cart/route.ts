@@ -44,42 +44,52 @@ export async function POST(request: NextRequest) {
       return jsonError("Product not found", 404);
     }
 
-    const cart = await prisma.cart.upsert({
-      where: { userId },
-      create: { userId },
-      update: {},
-    });
-
-    const existing = await prisma.cartItem.findUnique({
-      where: { cartId_productId: { cartId: cart.id, productId: product.id } },
-    });
-
-    const requestedQuantity = existing
-      ? existing.quantity + parsed.data.quantity
-      : parsed.data.quantity;
-
-    if (requestedQuantity > product.stock) {
-      return jsonError("Insufficient stock", 409);
-    }
-
-    if (existing) {
-      await prisma.cartItem.update({
-        where: { id: existing.id },
-        data: { quantity: requestedQuantity },
+    const updatedCart = await prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.upsert({
+        where: { userId },
+        create: { userId },
+        update: {},
       });
-    } else {
-      await prisma.cartItem.create({
-        data: { cartId: cart.id, productId: product.id, quantity: parsed.data.quantity },
-      });
-    }
 
-    const updatedCart = await prisma.cart.findUnique({
-      where: { id: cart.id },
-      include: { items: true },
+      const existing = await tx.cartItem.findUnique({
+        where: { cartId_productId: { cartId: cart.id, productId: product.id } },
+      });
+
+      const requestedQuantity = existing
+        ? existing.quantity + parsed.data.quantity
+        : parsed.data.quantity;
+
+      if (requestedQuantity > product.stock) {
+        throw new Error("INSUFFICIENT_STOCK");
+      }
+
+      if (existing) {
+        await tx.cartItem.update({
+          where: { id: existing.id },
+          data: { quantity: requestedQuantity },
+        });
+      } else {
+        await tx.cartItem.create({
+          data: { cartId: cart.id, productId: product.id, quantity: parsed.data.quantity },
+        });
+      }
+
+      return tx.cart.findUnique({
+        where: { id: cart.id },
+        include: { items: true },
+      });
     });
+
+    if (!updatedCart) {
+      return jsonError("Cart not found", 404);
+    }
 
     return NextResponse.json({ cart: updatedCart });
   } catch (error) {
+    const prismaError = error as { code?: string; message?: string };
+    if (prismaError.message === "INSUFFICIENT_STOCK") {
+      return jsonError("Insufficient stock", 409);
+    }
     logError("cart:post", error);
     return jsonError("Internal server error", 500);
   }
